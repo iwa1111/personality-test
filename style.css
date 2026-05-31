@@ -1,0 +1,539 @@
+/* ============================================================
+   style.css - 性格診断サイト スタイルシート
+   ============================================================ */
+
+
+/* ============================================================
+   1. CSS変数（カラー・サイズの一元管理）
+   ============================================================ */
+:root {
+  /* メインカラー（グリーン系） */
+  --c1: #2D6A4F;       /* ダークグリーン：ボタン・アクセント */
+  --c2: #52B788;       /* ミドルグリーン：プログレスバー・ラベル */
+  --c3: #D8F3DC;       /* ライトグリーン：ボーダー・背景薄色 */
+  --c4: #1B4332;       /* 最暗グリーン：タイトル・見出し文字 */
+
+  /* アクセントカラー（オレンジ系）*/
+  --accent: #F4A261;   /* シェアボタン */
+  --accent2: #E76F51;  /* シェアボタンホバー */
+
+  /* ベースカラー */
+  --bg: #F8FAF9;       /* ページ背景 */
+  --card: #fff;        /* カード背景 */
+  --text: #1a1a1a;     /* 本文テキスト */
+  --muted: #6b7280;    /* 補助テキスト（グレー） */
+
+  /* レイアウト */
+  --radius: 16px;      /* カードの角丸 */
+}
+
+
+/* ============================================================
+   2. リセット・ベーススタイル
+   ============================================================ */
+* {
+  box-sizing: border-box; /* パディングをサイズ計算に含める */
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Georgia', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+
+/* ============================================================
+   3. 画面（スクリーン）共通
+   ============================================================ */
+
+/* 各画面は最初は非表示 */
+.screen {
+  display: none;
+  padding: 2rem 1.5rem;
+  max-width: 640px;     /* スマホ〜PCで読みやすい最大幅 */
+  margin: 0 auto;
+  animation: fadeIn 0.4s ease; /* 画面切り替え時のフェードイン */
+}
+
+/* .active クラスがついた画面だけ表示 */
+.screen.active {
+  display: block;
+}
+
+/* フェードインアニメーション */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px); /* 下から少し浮き上がる */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ============================================================
+   4. トップページ
+   ============================================================ */
+
+/* ヒーローセクション（アイコン＋タイトル） */
+.top-hero {
+  text-align: center;
+  padding: 3rem 0 2rem;
+}
+
+.top-icon {
+  font-size: 64px;
+  margin-bottom: 1rem;
+}
+
+.top-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--c4);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.top-subtitle {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+/* 4タイプのプレビューカード（2列グリッド） */
+.types-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+
+.type-chip {
+  background: var(--card);
+  border: 1.5px solid var(--c3);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.type-chip .emoji {
+  font-size: 1.4rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.type-chip .name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c4);
+}
+
+.type-chip .desc {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* 診断スタートボタン */
+.btn-start {
+  display: block;
+  width: 100%;
+  background: var(--c1);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-start:hover {
+  background: var(--c4); /* ホバーで少し暗く */
+}
+
+.btn-start:active {
+  transform: scale(0.98); /* クリック時に少し縮む */
+}
+
+/* 所要時間・問数の補足テキスト */
+.meta {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 1rem;
+}
+
+
+/* ============================================================
+   5. 質問ページ
+   ============================================================ */
+
+/* プログレスバー全体 */
+.progress-wrap {
+  margin-bottom: 2rem;
+}
+
+/* ラベル行（「質問 1 / 10」と「0%」） */
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* バーの外枠 */
+.progress-bar {
+  height: 6px;
+  background: var(--c3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+/* バーの塗り部分（widthをJSで動かす） */
+.progress-fill {
+  height: 100%;
+  background: var(--c2);
+  border-radius: 99px;
+  transition: width 0.4s ease; /* 滑らかに伸びる */
+}
+
+/* 質問が表示されるカード */
+.question-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--c3);
+  padding: 1.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* 「Q1」などの番号表示 */
+.question-num {
+  font-size: 0.75rem;
+  color: var(--c2);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+/* 質問文 */
+.question-text {
+  font-size: 1.1rem;
+  color: var(--c4);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 選択肢ボタンのコンテナ */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 各選択肢ボタン */
+.option-btn {
+  background: var(--card);
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.option-btn:hover {
+  border-color: var(--c2);
+  background: #f0faf4;
+}
+
+/* 選択中のボタン */
+.option-btn.selected {
+  border-color: var(--c1);
+  background: #e8f5ee;
+  color: var(--c4);
+  font-weight: 600;
+}
+
+/* A / B / C / D のアルファベット円形バッジ */
+.option-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c3);
+  color: var(--c4);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+/* 選択時はバッジをグリーンに */
+.option-btn.selected .option-letter {
+  background: var(--c1);
+  color: #fff;
+}
+
+/* 戻る・次へボタンの行 */
+.nav-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 1.5rem;
+}
+
+/* 戻るボタン */
+.btn-back {
+  flex: 1;
+  background: transparent;
+  border: 1.5px solid #e5e7eb;
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.btn-back:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+/* 次へボタン（選択前は半透明・クリック不可） */
+.btn-next {
+  flex: 2;
+  background: var(--c1);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  opacity: 0.4;
+  pointer-events: none; /* 選択前はクリック無効 */
+}
+
+/* 選択後に .ready クラスを付けてアクティブ化 */
+.btn-next.ready {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.btn-next.ready:hover {
+  background: var(--c4);
+}
+
+
+/* ============================================================
+   6. 結果ページ
+   ============================================================ */
+
+/* 結果上部（絵文字・タイプ名・説明） */
+.result-header {
+  text-align: center;
+  padding: 2rem 0 1.5rem;
+}
+
+.result-emoji {
+  font-size: 72px;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* 「あなたのタイプ」ラベル */
+.result-label {
+  font-size: 0.75rem;
+  color: var(--c2);
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+/* タイプ名（チャレンジャー型 など） */
+.result-type {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--c4);
+  margin-bottom: 0.75rem;
+}
+
+/* タイプの説明文 */
+.result-desc {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* 特徴リストのカード */
+.traits-card {
+  background: var(--card);
+  border: 1.5px solid var(--c3);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+/* カード内の小見出し */
+.traits-title {
+  font-size: 0.8rem;
+  color: var(--c1);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+/* 特徴の1項目 */
+.trait-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.trait-item:last-child {
+  margin-bottom: 0;
+}
+
+.trait-icon {
+  font-size: 1.1rem;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.trait-text {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+/* スコアバーセクション */
+.score-bar-wrap {
+  margin: 1.5rem 0;
+}
+
+.score-bar-title {
+  font-size: 0.8rem;
+  color: var(--c1);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+/* スコアの1行（絵文字・バー・パーセント） */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* 絵文字アイコン列 */
+.score-name {
+  font-size: 0.75rem;
+  color: var(--muted);
+  width: 60px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* バーの外枠 */
+.score-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--c3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+/* バーの塗り部分（JSでwidthとbackground-colorを設定） */
+.score-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s ease; /* 結果表示時にアニメーション */
+}
+
+/* パーセント数値 */
+.score-pct {
+  font-size: 0.75rem;
+  color: var(--muted);
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* コピー完了メッセージ */
+.share-msg {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.5rem 0 1rem;
+}
+
+/* シェアボタン（オレンジ） */
+.btn-share {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  margin-bottom: 10px;
+}
+
+.btn-share:hover {
+  background: var(--accent2);
+}
+
+/* もう一度診断するボタン（アウトライン） */
+.btn-retry {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 1.5px solid var(--c1);
+  color: var(--c1);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.btn-retry:hover {
+  background: var(--c1);
+  color: #fff;
+}

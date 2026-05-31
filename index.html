@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <!-- スマートフォン対応：画面幅に合わせて表示 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>性格診断サイト</title>
+
+  <!-- OGP（SNSシェア時のプレビュー設定） -->
+  <meta property="og:title"       content="性格診断サイト - あなたのタイプは？" />
+  <meta property="og:description" content="10問の質問でわかる！あなたの性格タイプ診断" />
+  <meta property="og:type"        content="website" />
+
+  <!-- 外部CSSの読み込み -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       トップページ画面 (#screen-top)
+       最初に表示される画面。タイトル・タイプ紹介・スタートボタン
+  ============================================================ -->
+  <div id="screen-top" class="screen active">
+
+    <!-- ヒーローセクション：アイコン・タイトル・説明 -->
+    <div class="top-hero">
+      <div class="top-icon">🌿</div>
+      <div class="top-title">あなたの性格タイプは？</div>
+      <div class="top-subtitle">
+        10問の質問に答えるだけで、<br>
+        あなたの行動パターンがわかります。
+      </div>
+    </div>
+
+    <!-- 4タイプのプレビューカード -->
+    <div class="types-preview">
+      <div class="type-chip">
+        <span class="emoji">🔥</span>
+        <span class="name">チャレンジャー型</span>
+        <span class="desc">積極的に挑戦する</span>
+      </div>
+      <div class="type-chip">
+        <span class="emoji">⚖️</span>
+        <span class="name">バランス型</span>
+        <span class="desc">柔軟に行動する</span>
+      </div>
+      <div class="type-chip">
+        <span class="emoji">🛡️</span>
+        <span class="name">慎重派型</span>
+        <span class="desc">確実に進める</span>
+      </div>
+      <div class="type-chip">
+        <span class="emoji">🔭</span>
+        <span class="name">分析型</span>
+        <span class="desc">情報を集めて判断</span>
+      </div>
+    </div>
+
+    <!-- 診断スタートボタン：クリックでstartQuiz()を呼び出す -->
+    <button class="btn-start" onclick="startQuiz()">
+      診断スタート →
+    </button>
+
+    <!-- 補足情報 -->
+    <div class="meta">所要時間：約3分 ／ 全10問</div>
+
+  </div><!-- /#screen-top -->
+
+
+  <!-- ============================================================
+       質問画面 (#screen-quiz)
+       プログレスバー・質問カード・選択肢・ナビボタンを表示する
+       ※中身の大部分はscript.jsのrenderQ()で動的に生成される
+  ============================================================ -->
+  <div id="screen-quiz" class="screen">
+
+    <!-- プログレスバー -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="q-label">質問 1 / 10</span>  <!-- 現在の質問番号 -->
+        <span id="q-pct">0%</span>              <!-- 進捗パーセント -->
+      </div>
+      <div class="progress-bar">
+        <!-- widthをJSで動かす（0%→100%） -->
+        <div class="progress-fill" id="prog" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- 質問カード（JSで内容を書き換え） -->
+    <div class="question-card">
+      <div class="question-num" id="q-num">Q1</div>   <!-- 質問番号 -->
+      <div class="question-text" id="q-text"></div>   <!-- 質問文 -->
+    </div>
+
+    <!-- 選択肢ボタン（JSのrenderQ()で動的生成） -->
+    <div class="options" id="options"></div>
+
+    <!-- ナビゲーションボタン -->
+    <div class="nav-row">
+      <!-- 戻るボタン：1問目は非表示 -->
+      <button class="btn-back" id="btn-back" onclick="prevQ()">
+        ← 戻る
+      </button>
+      <!-- 次へボタン：未選択時はopacity 0.4でクリック不可 -->
+      <button class="btn-next" id="btn-next" onclick="nextQ()">
+        次へ →
+      </button>
+    </div>
+
+  </div><!-- /#screen-quiz -->
+
+
+  <!-- ============================================================
+       結果画面 (#screen-result)
+       診断完了後に表示。タイプ・特徴・スコアバー・シェアボタン
+       ※中身はscript.jsのshowResult()で動的に生成される
+  ============================================================ -->
+  <div id="screen-result" class="screen">
+
+    <!-- 結果ヘッダー（絵文字・タイプ名・説明） -->
+    <div class="result-header">
+      <span class="result-emoji" id="r-emoji"></span>  <!-- タイプ絵文字 -->
+      <div class="result-label">あなたのタイプ</div>
+      <div class="result-type" id="r-type"></div>      <!-- タイプ名 -->
+      <div class="result-desc" id="r-desc"></div>      <!-- タイプ説明文 -->
+    </div>
+
+    <!-- 特徴リスト（JSで動的生成） -->
+    <div class="traits-card">
+      <div class="traits-title">✦ あなたの特徴</div>
+      <div id="r-traits"></div>
+    </div>
+
+    <!-- タイプ別スコアバー（JSで動的生成） -->
+    <div class="score-bar-wrap">
+      <div class="score-bar-title">◎ タイプ別スコア</div>
+      <div id="r-scores"></div>
+    </div>
+
+    <!-- シェアボタン：結果テキストをコピー -->
+    <button class="btn-share" onclick="copyResult()">
+      結果をコピーしてシェア 🔗
+    </button>
+
+    <!-- コピー完了メッセージ（JSで表示） -->
+    <div class="share-msg" id="share-msg"></div>
+
+    <!-- もう一度診断するボタン -->
+    <button class="btn-retry" onclick="restart()">
+      もう一度診断する
+    </button>
+
+  </div><!-- /#screen-result -->
+
+
+  <!-- JavaScriptの読み込み（bodyの末尾に置くことで、HTML描画後に実行） -->
+  <script src="script.js"></script>
+
+</body>
+</html>
